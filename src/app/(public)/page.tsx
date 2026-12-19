@@ -1,14 +1,9 @@
 import Link from 'next/link';
-import {
-  ArrowUpRight,
-  ChevronRight,
-  Crosshair,
-  MapPin,
-  Navigation,
-  Search,
-} from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Crosshair, MapPin, Navigation, Search } from 'lucide-react';
 import { Logo } from '@/components/brand/logo';
+import { PublicHeaderActions } from '@/components/navigation/public-header-actions';
 import { Button } from '@/components/ui/button';
+import { getPublicSessionUser } from '@/server/auth/session';
 
 // Design frames are 1440px wide with 96px horizontal padding => 1248px content.
 // 81rem = 1296px, minus 2x24px padding = 1248px content at a 1440px viewport.
@@ -73,17 +68,17 @@ const STATUS_CARDS = [
 
 const FAQS = [
   {
-    question: 'Apakah Pesongan gratis?',
-    answer: 'Ya. Pelanggan dan pedagang dapat menggunakan Pesongan tanpa biaya aplikasi.',
+    question: 'Apakah Pekeling gratis?',
+    answer: 'Ya. Pelanggan dan pedagang dapat menggunakan Pekeling tanpa biaya aplikasi.',
   },
   {
     question: 'Harus mengunduh aplikasi?',
     answer: 'Tidak. Buka langsung lewat browser. Kamu juga bisa menambahkannya ke layar utama.',
   },
   {
-    question: 'Bisa pesan dan bayar di Pesongan?',
+    question: 'Bisa pesan dan bayar di Pekeling?',
     answer:
-      'Belum. Pesongan membantu menemukan pedagang. Pembelian dan pembayaran dilakukan langsung dengan pedagang.',
+      'Belum. Pekeling membantu menemukan pedagang. Pembelian dan pembayaran dilakukan langsung dengan pedagang.',
   },
   {
     question: 'Apakah lokasi selalu diperbarui?',
@@ -93,51 +88,50 @@ const FAQS = [
   {
     question: 'Sudah tersedia di daerah mana?',
     answer:
-      'Pilot Pesongan dimulai di Kecamatan Cikarang Utara, Kabupaten Bekasi. Ketersediaan pedagang mengikuti area pilot kota.',
+      'Pilot Pekeling dimulai di Kecamatan Cikarang Utara, Kabupaten Bekasi. Ketersediaan pedagang mengikuti area pilot kota.',
   },
 ];
 
 function MapMockup() {
   return (
     <div className="w-full">
-      <div className="bg-map-bg relative w-full overflow-hidden rounded-[32px] border border-map-border p-4 shadow-lg">
-        <div className="flex items-center justify-between rounded-full bg-card px-5 py-3 text-sm shadow-sm">
+      <div className="bg-map-bg border-map-border relative w-full overflow-hidden rounded-[32px] border p-4 shadow-lg">
+        <div className="bg-card flex items-center justify-between rounded-full px-5 py-3 text-sm shadow-sm">
           <span className={`flex items-center gap-2 font-medium ${INK}`}>
             <Search className="size-4" />
             Sekitar kamu
           </span>
           <span className={`flex items-center gap-1 text-xs ${MUTED}`}>
-            <Navigation className="size-3.5" />
-            1 km
+            <Navigation className="size-3.5" />1 km
           </span>
         </div>
 
-        <div className="relative mt-4 h-72 overflow-hidden rounded-2xl bg-map-bg">
+        <div className="bg-map-bg relative mt-4 h-72 overflow-hidden rounded-2xl">
           <div className="absolute inset-0 opacity-70">
-            <div className="absolute top-6 left-0 h-3 w-full bg-map-road" />
-            <div className="absolute top-32 left-0 h-5 w-full bg-map-block" />
-            <div className="absolute top-52 left-0 h-2.5 w-full bg-map-road" />
-            <div className="absolute top-0 left-16 h-full w-3 bg-map-road" />
-            <div className="absolute top-0 right-20 h-full w-4 bg-map-block" />
-            <div className="absolute top-10 left-40 h-14 w-20 rounded-lg bg-map-block" />
-            <div className="absolute right-10 bottom-8 h-16 w-24 rounded-lg bg-map-block" />
+            <div className="bg-map-road absolute top-6 left-0 h-3 w-full" />
+            <div className="bg-map-block absolute top-32 left-0 h-5 w-full" />
+            <div className="bg-map-road absolute top-52 left-0 h-2.5 w-full" />
+            <div className="bg-map-road absolute top-0 left-16 h-full w-3" />
+            <div className="bg-map-block absolute top-0 right-20 h-full w-4" />
+            <div className="bg-map-block absolute top-10 left-40 h-14 w-20 rounded-lg" />
+            <div className="bg-map-block absolute right-10 bottom-8 h-16 w-24 rounded-lg" />
           </div>
 
-          <span className="absolute top-10 left-8 rounded-full bg-map-pin px-3 py-1.5 text-xs font-semibold text-on-dark shadow-sm">
+          <span className="bg-map-pin text-on-dark absolute top-10 left-8 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm">
             Bakso keliling
           </span>
-          <span className="absolute top-28 right-8 rounded-full border border-map-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm">
+          <span className="border-map-border bg-card text-foreground absolute top-28 right-8 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm">
             Es &amp; minuman
           </span>
-          <span className="absolute bottom-24 left-16 flex items-center gap-1.5 rounded-full bg-foreground px-3 py-1.5 text-xs font-semibold text-on-dark shadow-md">
+          <span className="bg-foreground text-on-dark absolute bottom-24 left-16 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shadow-md">
             <MapPin className="size-3.5" />
             Siomay Pak Asep
           </span>
         </div>
 
-        <div className="relative -mt-10 mx-auto w-[88%] rounded-2xl bg-card p-4 shadow-xl">
+        <div className="bg-card relative mx-auto -mt-10 w-[88%] rounded-2xl p-4 shadow-xl">
           <div className={`mb-2 flex items-center gap-2 text-[10px] font-bold ${INK}`}>
-            <span className="rounded-full bg-lime px-2 py-0.5">TERKINI</span>
+            <span className="bg-lime rounded-full px-2 py-0.5">TERKINI</span>
             <span className={MUTED}>Diperbarui 30 dtk lalu</span>
           </div>
           <div className="flex items-start justify-between gap-3">
@@ -145,18 +139,15 @@ function MapMockup() {
               <p className={`font-bold ${INK}`}>Siomay Pak Asep</p>
               <p className={`mt-0.5 text-xs ${MUTED}`}>±250 m · Siomay &amp; batagor</p>
             </div>
-            <span className="flex shrink-0 items-center gap-0.5 text-xs font-semibold text-primary">
+            <span className="text-primary flex shrink-0 items-center gap-0.5 text-xs font-semibold">
               Lihat detail <ArrowUpRight className="size-3.5" />
             </span>
           </div>
-          <p className={`mt-3 border-t border-divider pt-2 text-[10px] ${MUTED}`}>
+          <p className={`border-divider mt-3 border-t pt-2 text-[10px] ${MUTED}`}>
             Siomay lengkap · Bakso pentol · Pedagang aktif
           </p>
         </div>
       </div>
-      <p className={`mt-3 text-center text-[10px] ${MUTED}`}>
-        ilustrasi tampilan · bukan posisi pedagang aktual
-      </p>
     </div>
   );
 }
@@ -165,34 +156,34 @@ function PhoneMockup() {
   return (
     <div className="bg-vendor-screen w-full max-w-[479px] rounded-[40px] px-10 pt-8 pb-8 shadow-xl">
       <div className="mb-8 flex items-center justify-between">
-        <span className="text-lg font-bold text-on-dark">Pesongan</span>
-        <span className="flex items-center gap-1.5 rounded-full bg-vendor-surface px-3 py-1 text-[10px] font-semibold text-lime">
+        <span className="text-on-dark text-lg font-bold">Pekeling</span>
+        <span className="bg-vendor-surface text-lime flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold">
           <Crosshair className="size-3" />
           LOKASI TERKINI
         </span>
       </div>
 
       <div className="text-center">
-        <p className="text-sm text-on-dark-muted">Kamu sedang berjualan</p>
-        <p className="mt-2 text-6xl leading-none font-bold tracking-tight text-on-dark">12:48</p>
-        <p className="mt-2 text-sm text-on-dark-muted">Durasi sesi 01 jam 24 menit</p>
+        <p className="text-on-dark-muted text-sm">Kamu sedang berjualan</p>
+        <p className="text-on-dark mt-2 text-6xl leading-none font-bold tracking-tight">12:48</p>
+        <p className="text-on-dark-muted mt-2 text-sm">Durasi sesi 01 jam 24 menit</p>
       </div>
 
-      <div className="mt-8 rounded-2xl bg-vendor-surface-raised p-4">
+      <div className="bg-vendor-surface-raised mt-8 rounded-2xl p-4">
         <div className="flex items-start gap-3">
-          <MapPin className="mt-0.5 size-5 shrink-0 text-lime" />
+          <MapPin className="text-lime mt-0.5 size-5 shrink-0" />
           <div>
-            <p className="text-base font-semibold text-on-dark">Di depan gerbang perumahan</p>
-            <p className="mt-1.5 text-xs text-on-dark-muted">Lokasi diperbarui 30 detik lalu</p>
+            <p className="text-on-dark text-base font-semibold">Di depan gerbang perumahan</p>
+            <p className="text-on-dark-muted mt-1.5 text-xs">Lokasi diperbarui 30 detik lalu</p>
           </div>
         </div>
       </div>
 
       <div className="mt-6 flex items-center justify-between gap-3">
-        <span className="rounded-full border border-on-dark-muted px-6 py-3 text-sm font-semibold text-on-dark">
+        <span className="border-on-dark-muted text-on-dark rounded-full border px-6 py-3 text-sm font-semibold">
           Saya Pindah
         </span>
-        <span className="rounded-full bg-warning px-6 py-3 text-sm font-bold text-foreground">
+        <span className="bg-warning text-foreground rounded-full px-6 py-3 text-sm font-bold">
           Tutup Jualan
         </span>
       </div>
@@ -200,7 +191,9 @@ function PhoneMockup() {
   );
 }
 
-export default function LandingPage() {
+export default async function LandingPage() {
+  const user = await getPublicSessionUser();
+
   return (
     <div className="bg-background flex min-h-svh flex-col">
       <header className="border-border/60 bg-background/90 sticky top-0 z-20 border-b backdrop-blur">
@@ -212,7 +205,7 @@ export default function LandingPage() {
               <a
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-medium text-muted-foreground transition-colors hover:text-foreground`}
+                className={`text-muted-foreground hover:text-foreground text-sm font-medium transition-colors`}
               >
                 {link.label}
               </a>
@@ -220,15 +213,12 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-4">
-            <Button asChild variant="ghost" size="sm">
-              <Link href="/login">Masuk</Link>
-            </Button>
-            <Button asChild className="bg-foreground text-on-dark hover:bg-primary" size="pill">
-              <Link href="/cari">
-                Cari Pedagang
-                <ArrowUpRight />
-              </Link>
-            </Button>
+            <PublicHeaderActions
+              user={user}
+              logoutRedirect="/"
+              showVendorCta={false}
+              showSearchCta
+            />
           </div>
         </div>
       </header>
@@ -258,7 +248,7 @@ export default function LandingPage() {
               <Button
                 asChild
                 size="pill"
-                className="border border-foreground bg-card text-foreground hover:bg-card"
+                className="border-foreground bg-card text-foreground hover:bg-card border"
               >
                 <Link href="#pedagang">Saya Pedagang</Link>
               </Button>
@@ -298,7 +288,7 @@ export default function LandingPage() {
           <div className="mt-28 grid grid-cols-1 gap-14 md:grid-cols-3 md:gap-10">
             {STEPS.map((step) => (
               <div key={step.number}>
-                <p className="mb-6 text-4xl font-bold text-map-border">{step.number}</p>
+                <p className="text-map-border mb-6 text-4xl font-bold">{step.number}</p>
                 <h3 className={`mb-3 text-lg font-bold ${INK}`}>{step.title}</h3>
                 <p className={`max-w-[300px] text-sm leading-relaxed ${MUTED}`}>
                   {step.description}
@@ -310,7 +300,9 @@ export default function LandingPage() {
 
         {/* For vendors — phone left, copy right */}
         <section id="pedagang" className="bg-vendor-section py-[5.5rem]">
-          <div className={`${CONTAINER} grid items-start gap-16 lg:grid-cols-[479px_1fr] lg:gap-[92px]`}>
+          <div
+            className={`${CONTAINER} grid items-start gap-16 lg:grid-cols-[479px_1fr] lg:gap-[92px]`}
+          >
             <div>
               <PhoneMockup />
             </div>
@@ -340,10 +332,10 @@ export default function LandingPage() {
 
               <Button
                 asChild
-                className="mt-8 bg-foreground text-on-dark hover:bg-primary"
+                className="bg-foreground text-on-dark hover:bg-primary mt-8"
                 size="pill"
               >
-                <Link href="/register">
+                <Link href="/daftar">
                   Saya Pedagang
                   <ArrowUpRight />
                 </Link>
@@ -364,13 +356,13 @@ export default function LandingPage() {
               Tahu dekatnya. Tahu kapan diperbarui.
             </h2>
             <p className={`mt-4 max-w-2xl leading-relaxed ${MUTED}`}>
-              Pedagang terus bergerak. Karena itu, Pesongan menampilkan usia lokasi, bukan
+              Pedagang terus bergerak. Karena itu, Pekeling menampilkan usia lokasi, bukan
               menjanjikan pelacakan tanpa henti.
             </p>
 
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {STATUS_CARDS.map((card) => (
-                <div key={card.label} className="rounded-2xl border border-divider bg-card p-6">
+                <div key={card.label} className="border-divider bg-card rounded-2xl border p-6">
                   <span className={`mb-4 block size-3 rounded-full ${card.dot}`} />
                   <h3 className={`mb-2 font-bold ${INK}`}>{card.label}</h3>
                   <p className={`text-sm leading-relaxed ${MUTED}`}>{card.description}</p>
@@ -401,7 +393,7 @@ export default function LandingPage() {
           <div className="divide-border divide-y lg:col-span-8">
             {FAQS.map((faq) => (
               <div key={faq.question} className="flex gap-4 py-5 first:pt-0">
-                <ChevronRight className="mt-1 size-4 shrink-0 text-primary" />
+                <ChevronRight className="text-primary mt-1 size-4 shrink-0" />
                 <div>
                   <h3 className={`font-bold ${INK}`}>{faq.question}</h3>
                   <p className={`mt-1.5 text-sm leading-relaxed ${MUTED}`}>{faq.answer}</p>
@@ -414,10 +406,10 @@ export default function LandingPage() {
         {/* CTA */}
         <section className="bg-foreground py-[5.5rem]">
           <div className={`${CONTAINER} text-center`}>
-            <h2 className="text-4xl leading-tight font-bold tracking-tight text-on-dark">
+            <h2 className="text-on-dark text-4xl leading-tight font-bold tracking-tight">
               Jarak dekat. Rezeki ikut mendekat.
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-on-dark-muted">
+            <p className="text-on-dark-muted mx-auto mt-4 max-w-xl">
               Temukan jajanan di sekitarmu, atau kenalkan daganganmu kepada tetangga.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -430,9 +422,9 @@ export default function LandingPage() {
               <Button
                 asChild
                 size="pill"
-                className="border border-on-dark text-on-dark hover:bg-on-dark/10"
+                className="border-on-dark text-on-dark hover:bg-on-dark/10 border"
               >
-                <Link href="/register">Saya Pedagang</Link>
+                <Link href="/daftar">Saya Pedagang</Link>
               </Button>
             </div>
           </div>
@@ -446,7 +438,7 @@ export default function LandingPage() {
               <Logo />
               <p className={`mt-2 text-sm ${MUTED}`}>Pedagang keliling, lebih mudah ditemukan.</p>
             </div>
-            <nav className="flex flex-wrap gap-6 text-sm text-muted-foreground">
+            <nav className="text-muted-foreground flex flex-wrap gap-6 text-sm">
               <a href="#cara-kerja" className="hover:text-foreground">
                 Panduan
               </a>
@@ -458,7 +450,7 @@ export default function LandingPage() {
               </a>
             </nav>
           </div>
-          <p className={`mt-10 text-center text-xs ${MUTED}`}>© 2026 Pesongan</p>
+          <p className={`mt-10 text-center text-xs ${MUTED}`}>© 2026 Pekeling</p>
         </div>
       </footer>
     </div>

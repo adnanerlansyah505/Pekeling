@@ -1,6 +1,6 @@
-# Pesongan — Product Requirements Document
+# Pekeling — Product Requirements Document
 
-**Product:** Pesongan
+**Product:** Pekeling
 **Tagline:** *Know which street food is near you, right now.*
 **Document version:** 1.2
 **Status:** Draft for review
@@ -17,7 +17,7 @@
 | 0.1 | 22 Nov 2026 | Initial outline, feature inventory |
 | 0.2 | 22 Nov 2026 | Platform constraints, decision log, personas, metrics |
 | 1.0 | 22 Nov 2026 | Final scope, map stack decision, acceptance criteria, risks, milestones |
-| 1.1 | 22 Nov 2026 | Pilot district set to Kecamatan Cikarang Utara, Kabupaten Bekasi; brand name confirmed as Pesongan |
+| 1.1 | 22 Nov 2026 | Pilot district set to Kecamatan Cikarang Utara, Kabupaten Bekasi; brand name confirmed as Pekeling |
 | 1.2 | 22 Nov 2026 | Added F9 Vendor Ratings and Reviews (proximity-verified); new business rules, data entities, risks, and metrics |
 
 ---
@@ -36,7 +36,7 @@
 | D8 | **Free** for customers and vendors | Validate demand before monetizing |
 | D9 | Map: **MapLibre GL JS + OpenFreeMap** | Free, no API key, no quota, good visual quality |
 | D10 | **No geocoding API.** Location is set by map pin + free-text landmark | Removes a recurring cost and improves real-world accuracy |
-| D11 | Brand name is **Pesongan** — final, not a working title | Confirmed by the product owner |
+| D11 | Brand name is **Pekeling** — final, not a working title | Confirmed by the product owner |
 | D12 | **Ratings and reviews are in scope**, verified by physical proximity rather than by purchase | No transaction data exists in the app; presence is the strongest signal available at zero cost |
 | D13 | Ratings **never override the default map sort order** | Liveness and distance are the core value; rating is a secondary, opt-in signal |
 
@@ -263,7 +263,7 @@ Tracking matters most during transit. This button enables an intensive map + tra
 **C. Background detection**
 
 - On `visibilitychange`, send the final position with `navigator.sendBeacon` before the tab is frozen.
-- If the app is hidden for more than 30 seconds, the status drops to `LAST KNOWN` and the vendor receives a push: *"Pesongan stopped tracking — open it again."*
+- If the app is hidden for more than 30 seconds, the status drops to `LAST KNOWN` and the vendor receives a push: *"Pekeling stopped tracking — open it again."*
 
 **D. Periodic check-in as a safety net**
 
@@ -854,7 +854,7 @@ App store distribution is **out of scope for V1**. The architecture must not blo
 
 | Question | Answer | Date |
 | --- | --- | --- |
-| Final brand name | **Pesongan** — confirmed as product, project, and brand name | 22 Nov 2026 |
+| Final brand name | **Pekeling** — confirmed as product, project, and brand name | 22 Nov 2026 |
 | Pilot district | **Kecamatan Cikarang Utara, Kabupaten Bekasi, West Java** | 22 Nov 2026 |
 
 **Still open**

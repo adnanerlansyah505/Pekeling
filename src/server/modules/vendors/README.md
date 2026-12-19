@@ -16,10 +16,14 @@ Profil pedagang dan moderasi pendaftaran.
   diperjelas dengan landmark teks bebas.
 - Satu vendor = satu lapak pada V1. Multi-outlet ditunda.
 
-## Belum diimplementasikan
+## Status
 
-Tabel `vendors`, endpoint `/api/vendors/*`, dan UI pendaftaran lapak.
-Saat ini modul ini hanya placeholder agar struktur domain terlihat sejak awal.
+Sudah diimplementasikan:
+
+- `repository.ts` — profil + kategori (leaf & grup), menu, ulasan terbit.
+- `presenter.ts` — memetakan row ke bentuk `Vendor` yang dipakai peta/detail.
+- `service.ts` — `getVendorBySlug()` untuk `/pedagang/[slug]`.
+- Endpoint profil publik dan UI pendaftaran lapak masih pekerjaan lanjutan.
 
 ## Batasan arsitektur
 

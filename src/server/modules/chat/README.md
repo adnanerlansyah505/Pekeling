@@ -1,20 +1,34 @@
 # Module: chat
 
-Pesan antara pembeli dan pedagang.
+Percakapan 1-lawan-1 antara pembeli dan pedagang.
 
 ## Tanggung jawab
 
-- Percakapan satu-lawan-satu yang dibuka dari halaman vendor.
-- Status baca dan pembatasan pesan.
+- Membuka percakapan dari halaman pedagang.
+- Inbox percakapan untuk pembeli dan pedagang.
+- Pengiriman pesan teks/template cepat.
+- Status baca (`readAt`) dan unread count.
+- Update realtime lewat SSE dengan fallback polling di client.
 
-## Aturan dari PRD
+## Aturan
 
-- Chat hanya bisa dimulai pembeli ke pedagang yang sedang aktif, untuk mencegah
-  spam ke pedagang yang sudah tutup.
-- Tidak ada lampiran gambar di V1.
-- Pesan disimpan maksimal 90 hari, lalu dihapus otomatis.
+- Pembeli hanya bisa **memulai chat baru** saat vendor `live` atau `last_known`.
+- Percakapan yang sudah ada tetap bisa dibuka walaupun vendor sudah tutup.
+- Saat vendor `inactive`/`closed`, pembeli hanya bisa membaca; pengiriman ditolak server-side.
+- Vendor tetap bisa membalas selama conversation berstatus `open`.
+- Satu pasangan customer-vendor punya satu conversation (`UNIQUE(customer_id, vendor_id)`).
+- Nomor HP tidak pernah diekspos di DTO.
 
-## Status
+## Endpoint
 
-Di luar cakupan boilerplate autentikasi. Folder ini menandai batas domain agar
-tidak tercampur dengan modul lain saat fitur mulai dikerjakan.
+- `GET /api/chat/conversations`
+- `POST /api/chat/conversations`
+- `GET /api/chat/conversations/[conversationId]`
+- `GET /api/chat/conversations/[conversationId]/events` (SSE)
+- `POST /api/chat/conversations/[conversationId]/messages`
+- `POST /api/chat/conversations/[conversationId]/read`
+- `GET /api/chat/unread`
+
+## Catatan
+
+- Core chat v1: belum ada block/report, profanity filter, retensi otomatis 90 hari, atau delivered receipt terpisah.

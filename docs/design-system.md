@@ -1,4 +1,4 @@
-# Design System — Pesongan
+# Design System — Pekeling
 
 This document maps Figma tokens and components to Tailwind v4 primitives and the current codebase implementation. Presentation-layer only (no auth/BFF changes).
 
@@ -29,6 +29,7 @@ This document maps Figma tokens and components to Tailwind v4 primitives and the
 | Divider | `#dbe3d9` | `--divider` | Section dividers |
 | Map border | `#d6ddcf` | `--map-border` | Map card/pin borders |
 | Map pin | `#e9c46a` | `--map-pin` | Map mockup vendor pin |
+| Map user dot | `#7dd3fc` | `--map-user` | Customer position on the live search map |
 | Vendor screen | `#142d22` | `--vendor-screen` | Phone mockup screen |
 | Vendor surface | `#1f4531` | `--vendor-surface` | Phone mockup badge |
 | Vendor raised surface | `#1d3c2c` | `--vendor-surface-raised` | Phone mockup location card |

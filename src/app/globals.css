@@ -48,6 +48,7 @@
 
   --map-border: #d6ddcf;
   --map-pin: #e9c46a;
+  --map-user: #7dd3fc;
   --vendor-screen: #142d22;
   --vendor-surface: #1f4531;
   --vendor-surface-raised: #1d3c2c;
@@ -101,6 +102,7 @@
 
   --map-border: #2d4f3c;
   --map-pin: #f6b780;
+  --map-user: #bae6fd;
   --vendor-screen: #142d22;
   --vendor-surface: #244a35;
   --vendor-surface-raised: #1a3a28;
@@ -144,6 +146,7 @@
   --color-divider: var(--divider);
   --color-map-border: var(--map-border);
   --color-map-pin: var(--map-pin);
+  --color-map-user: var(--map-user);
   --color-vendor-screen: var(--vendor-screen);
   --color-vendor-surface: var(--vendor-surface);
   --color-vendor-surface-raised: var(--vendor-surface-raised);
@@ -213,18 +216,15 @@
   cursor: grabbing;
 }
 
-/* Numbered markers on the illustrated vendor search map. */
-.vendor-map-pin {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 3px solid var(--background);
+/* Numbered vendor markers on the live Leaflet map. */
+.vendor-map-pin-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--foreground);
   border-radius: 9999px;
   background-color: var(--map-pin);
   color: var(--foreground);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   box-shadow: 0 2px 6px var(--border);
   transition:
@@ -232,21 +232,85 @@
     background-color 150ms ease;
 }
 
-.vendor-map-pin:hover,
-.vendor-map-pin[data-active='true'] {
+/* Leaflet's `.leaflet-marker-icon { display: block }` has the same specificity
+   as a single class, so centre the number with a more specific selector. */
+.leaflet-marker-icon.vendor-map-pin-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  text-align: center;
+}
+
+.vendor-map-pin-icon:hover,
+.vendor-map-pin-icon[data-active='true'] {
   transform: scale(1.08);
   background-color: var(--primary);
   color: var(--primary-foreground);
 }
 
-.vendor-map-user {
-  display: inline-flex;
-  align-items: center;
-  border: 3px solid var(--background);
+/* Small light-blue customer dot with a compact label to its right. */
+.vendor-map-user-icon {
+  position: relative;
+  width: 0.875rem;
+  height: 0.875rem;
+  border: 2px solid var(--background);
   border-radius: 9999px;
+  background-color: var(--map-user);
+  box-shadow: 0 2px 8px var(--border);
+}
+
+.vendor-map-user-icon::after {
+  content: 'Kamu';
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.25rem);
+  transform: translateY(-50%);
+  padding: 0.0625rem 0.375rem;
+  border-radius: 9999px;
+  background-color: var(--card);
+  color: var(--foreground);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px var(--border);
+}
+
+/* Permanent vendor ribbons. Each ribbon is its own marker so it can sit in a
+   different direction from its pin and avoid stacking on a neighbour. */
+.vendor-map-ribbon {
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.vendor-map-ribbon > span {
+  display: inline-block;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px var(--border);
+  /* JS repositions each ribbon to avoid collisions; this is the fallback. */
+  transform: translate(0.75rem, -50%);
+}
+
+.vendor-map-ribbon-1 > span {
   background-color: var(--primary);
   color: var(--primary-foreground);
-  box-shadow: 0 2px 8px var(--border);
+}
+
+.vendor-map-ribbon-2 > span {
+  background-color: var(--lime);
+  color: var(--lime-foreground);
+}
+
+.vendor-map-ribbon-3 > span {
+  background-color: var(--warning);
+  color: var(--warning-foreground);
 }
 
 @utility container-page {

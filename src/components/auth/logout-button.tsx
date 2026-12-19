@@ -11,6 +11,7 @@ interface LogoutButtonProps {
   size?: ButtonProps['size'];
   className?: string;
   showLabel?: boolean;
+  redirectTo?: string;
 }
 
 export function LogoutButton({
@@ -18,6 +19,7 @@ export function LogoutButton({
   size = 'sm',
   className,
   showLabel = true,
+  redirectTo = '/masuk',
 }: LogoutButtonProps) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -32,7 +34,7 @@ export function LogoutButton({
       // are cleared by the browser when they expire, and the UI should not lie
       // about being signed in.
     } finally {
-      router.replace('/login');
+      router.replace(redirectTo);
       router.refresh();
     }
   };

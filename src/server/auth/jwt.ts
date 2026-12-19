@@ -6,8 +6,8 @@ import type { UserRole } from '@/shared/types';
  * (`fs`, `postgres`, ...) because `middleware.ts` runs on the Edge runtime.
  */
 
-const ISSUER = 'pesongan';
-const AUDIENCE = 'pesongan-web';
+const ISSUER = 'pekeling';
+const AUDIENCE = 'pekeling-web';
 
 export interface AccessTokenClaims {
   sub: string;

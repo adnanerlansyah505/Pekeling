@@ -1,14 +1,18 @@
 /*
- * Pesongan service worker.
+ * Pekeling service worker.
  *
  * Deliberately small: it caches the app shell and static assets so the PWA can
  * boot offline, and never touches /api/*. Auth responses must not be cached —
  * a stale token is worse than a failed request.
  */
 
-const CACHE_NAME = 'pesongan-v1';
-const OFFLINE_URL = '/offline';
-const PRECACHE = [OFFLINE_URL, '/icons/icon-192.png', '/icons/icon-512.png'];
+const CACHE_NAME = 'pekeling-v1';
+const OFFLINE_URL = '/luring';
+const PRECACHE = [
+  OFFLINE_URL,
+  // '/icons/icon-192.png',
+  // '/icons/icon-512.png'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

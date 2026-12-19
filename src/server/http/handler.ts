@@ -98,8 +98,8 @@ function enforceAuth(requirement: AuthRequirement, user: AuthUser | null): void 
     throw new ApiError('FORBIDDEN');
   }
 
-  if (env().REQUIRE_EMAIL_VERIFICATION && !user.emailVerified) {
-    throw new ApiError('EMAIL_NOT_VERIFIED');
+  if (env().REQUIRE_PHONE_VERIFICATION && !user.phoneVerified) {
+    throw new ApiError('PHONE_NOT_VERIFIED');
   }
 }
 

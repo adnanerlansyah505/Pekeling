@@ -65,12 +65,15 @@ export function distanceMeters(from: MapPoint, to: MapPoint): number {
 }
 
 /**
- * Opens turn-by-turn directions in Google Maps. Pesongan does not provide its
+ * Opens turn-by-turn directions in Google Maps. Pekeling does not provide its
  * own routing (PRD D7) — a deep link keeps the app free and avoids a routing
  * quota.
  */
 export function directionsUrl(destination: { latitude: number; longitude: number }): string {
+  // Google Maps ignores `destination` unless the URL declares the Maps URLs
+  // API (`api=1`); without it the directions form opens empty.
   const params = new URLSearchParams({
+    api: '1',
     destination: `${destination.latitude},${destination.longitude}`,
     travelmode: 'walking',
   });

@@ -1,8 +1,8 @@
 {
-  "name": "pesongan",
+  "name": "pekeling",
   "version": "0.1.0",
   "private": true,
-  "description": "Pesongan — street food vendor tracking PWA. Next.js + BFF boilerplate.",
+  "description": "Pekeling — street food vendor tracking PWA. Next.js + BFF boilerplate.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
+    "@otp-id/sdk": "^0.2.0",
     "@radix-ui/react-label": "^2.1.7",
     "@radix-ui/react-slot": "^1.2.3",
     "bcryptjs": "^2.4.3",

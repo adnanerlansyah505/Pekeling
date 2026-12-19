@@ -20,3 +20,13 @@ Query spasial dan aturan radius.
 
 Gunakan indeks GiST pada kolom `geography` dan selalu batasi hasil (mis. 50
 vendor) agar query tetap murah saat data bertambah.
+
+## Status
+
+Sudah diimplementasikan di `service.ts`:
+
+- `nearbyVendors()` memanggil query PostGIS di `selling-sessions/repository`,
+  membatasi radius 500–5000 m dan hasil 50 vendor.
+- Response `{ vendors, polledAt }` sama dengan feed demo, sehingga komponen peta
+  tidak berubah.
+- Koordinat vendor dibulatkan 4 desimal di `vendors/presenter` sebelum dikirim.

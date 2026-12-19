@@ -1,23 +1,18 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import { getDb } from '@/server/db/client';
-import {
-  passwordResetTokens,
-  sessions,
-  users,
-  verificationTokens,
-  type UserRow,
-} from '@/server/db/schema';
+import { otpCodes, sessions, users, type UserRow } from '@/server/db/schema';
+import type { OtpPurpose } from '@/server/otp/types';
 import type { UserRole } from '@/shared/types';
 
 /* -------------------------------------------------------------------------- */
 /* Users                                                                      */
 /* -------------------------------------------------------------------------- */
 
-export async function findUserByEmail(email: string): Promise<UserRow | null> {
+export async function findUserByPhone(phone: string): Promise<UserRow | null> {
   const [row] = await getDb()
     .select()
     .from(users)
-    .where(and(eq(users.email, email), isNull(users.deletedAt)))
+    .where(and(eq(users.phone, phone), isNull(users.deletedAt)))
     .limit(1);
   return row ?? null;
 }
@@ -32,8 +27,9 @@ export async function findUserById(id: string): Promise<UserRow | null> {
 }
 
 export async function insertUser(input: {
-  email: string;
-  passwordHash: string;
+  phone: string;
+  phoneVerifiedAt: Date | null;
+  passwordHash: string | null;
   name: string;
   role: UserRole;
 }): Promise<UserRow> {
@@ -41,11 +37,11 @@ export async function insertUser(input: {
   return row!;
 }
 
-export async function markEmailVerified(userId: string): Promise<UserRow | null> {
+export async function markPhoneVerified(userId: string): Promise<UserRow | null> {
   const [row] = await getDb()
     .update(users)
     .set({
-      emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, now())`,
+      phoneVerifiedAt: sql`coalesce(${users.phoneVerifiedAt}, now())`,
       updatedAt: sql`now()`,
     })
     .where(eq(users.id, userId))
@@ -121,91 +117,85 @@ export async function revokeAllSessions(userId: string): Promise<void> {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Verification tokens                                                        */
+/* OTP codes                                                                  */
 /* -------------------------------------------------------------------------- */
 
-export async function invalidateVerificationTokens(userId: string): Promise<void> {
+export async function invalidateOtpCodes(phone: string, purpose: OtpPurpose): Promise<void> {
   await getDb()
-    .update(verificationTokens)
+    .update(otpCodes)
     .set({ consumedAt: sql`now()` })
-    .where(and(eq(verificationTokens.userId, userId), isNull(verificationTokens.consumedAt)));
+    .where(
+      and(
+        eq(otpCodes.phone, phone),
+        eq(otpCodes.purpose, purpose),
+        isNull(otpCodes.consumedAt),
+      ),
+    );
 }
 
-export async function insertVerificationToken(input: {
-  userId: string;
-  tokenHash: string;
+export async function insertOtpCode(input: {
+  phone: string;
+  purpose: OtpPurpose;
+  codeHash: string;
   expiresAt: Date;
-}): Promise<void> {
-  await getDb().insert(verificationTokens).values(input);
+}): Promise<{ id: string }> {
+  const [row] = await getDb()
+    .insert(otpCodes)
+    .values(input)
+    .returning({ id: otpCodes.id });
+
+  return row!;
 }
 
-export async function findVerificationToken(tokenHash: string) {
+export async function invalidateOtpCode(id: string): Promise<void> {
+  await getDb()
+    .update(otpCodes)
+    .set({ consumedAt: sql`now()` })
+    .where(and(eq(otpCodes.id, id), isNull(otpCodes.consumedAt)));
+}
+
+export async function findLatestOtpCode(
+  phone: string,
+  purpose: OtpPurpose,
+): Promise<typeof otpCodes.$inferSelect | null> {
   const [row] = await getDb()
     .select()
-    .from(verificationTokens)
-    .where(eq(verificationTokens.tokenHash, tokenHash))
+    .from(otpCodes)
+    .where(
+      and(
+        eq(otpCodes.phone, phone),
+        eq(otpCodes.purpose, purpose),
+        isNull(otpCodes.consumedAt),
+      ),
+    )
+    .orderBy(desc(otpCodes.createdAt))
     .limit(1);
   return row ?? null;
 }
 
-export async function consumeVerificationToken(id: string): Promise<void> {
+export async function incrementOtpAttempts(id: string): Promise<void> {
   await getDb()
-    .update(verificationTokens)
-    .set({ consumedAt: sql`now()` })
-    .where(and(eq(verificationTokens.id, id), isNull(verificationTokens.consumedAt)));
+    .update(otpCodes)
+    .set({ attempts: sql`${otpCodes.attempts} + 1` })
+    .where(eq(otpCodes.id, id));
 }
 
-export async function latestVerificationTokenAt(userId: string): Promise<Date | null> {
-  const [row] = await getDb()
-    .select({ createdAt: verificationTokens.createdAt })
-    .from(verificationTokens)
-    .where(eq(verificationTokens.userId, userId))
-    .orderBy(desc(verificationTokens.createdAt))
-    .limit(1);
-  return row?.createdAt ?? null;
-}
-
-/* -------------------------------------------------------------------------- */
-/* Password reset tokens                                                      */
-/* -------------------------------------------------------------------------- */
-
-export async function invalidatePasswordResetTokens(userId: string): Promise<void> {
+export async function consumeOtpCode(id: string): Promise<void> {
   await getDb()
-    .update(passwordResetTokens)
+    .update(otpCodes)
     .set({ consumedAt: sql`now()` })
-    .where(and(eq(passwordResetTokens.userId, userId), isNull(passwordResetTokens.consumedAt)));
+    .where(and(eq(otpCodes.id, id), isNull(otpCodes.consumedAt)));
 }
 
-export async function insertPasswordResetToken(input: {
-  userId: string;
-  tokenHash: string;
-  expiresAt: Date;
-}): Promise<void> {
-  await getDb().insert(passwordResetTokens).values(input);
-}
-
-export async function findPasswordResetToken(tokenHash: string) {
+export async function latestOtpCodeAt(
+  phone: string,
+  purpose: OtpPurpose,
+): Promise<Date | null> {
   const [row] = await getDb()
-    .select()
-    .from(passwordResetTokens)
-    .where(eq(passwordResetTokens.tokenHash, tokenHash))
-    .limit(1);
-  return row ?? null;
-}
-
-export async function consumePasswordResetToken(id: string): Promise<void> {
-  await getDb()
-    .update(passwordResetTokens)
-    .set({ consumedAt: sql`now()` })
-    .where(and(eq(passwordResetTokens.id, id), isNull(passwordResetTokens.consumedAt)));
-}
-
-export async function latestPasswordResetTokenAt(userId: string): Promise<Date | null> {
-  const [row] = await getDb()
-    .select({ createdAt: passwordResetTokens.createdAt })
-    .from(passwordResetTokens)
-    .where(eq(passwordResetTokens.userId, userId))
-    .orderBy(desc(passwordResetTokens.createdAt))
+    .select({ createdAt: otpCodes.createdAt })
+    .from(otpCodes)
+    .where(and(eq(otpCodes.phone, phone), eq(otpCodes.purpose, purpose)))
+    .orderBy(desc(otpCodes.createdAt))
     .limit(1);
   return row?.createdAt ?? null;
 }

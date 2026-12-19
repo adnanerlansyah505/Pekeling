@@ -6,11 +6,16 @@ export type ErrorCode =
   | 'VALIDATION_ERROR'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
-  | 'EMAIL_NOT_VERIFIED'
+  | 'PHONE_NOT_VERIFIED'
   | 'INVALID_CREDENTIALS'
-  | 'EMAIL_ALREADY_REGISTERED'
-  | 'INVALID_TOKEN'
-  | 'TOKEN_EXPIRED'
+  | 'PHONE_ALREADY_REGISTERED'
+  | 'PHONE_NOT_REGISTERED'
+  | 'PASSWORD_NOT_SET'
+  | 'INVALID_PHONE'
+  | 'INVALID_OTP'
+  | 'OTP_EXPIRED'
+  | 'OTP_TOO_MANY_ATTEMPTS'
+  | 'OTP_DELIVERY_FAILED'
   | 'RATE_LIMITED'
   | 'NOT_FOUND'
   | 'NOT_IMPLEMENTED'
@@ -22,11 +27,17 @@ const DEFAULT_MESSAGES: Record<ErrorCode, string> = {
   VALIDATION_ERROR: 'Data yang dikirim tidak valid.',
   UNAUTHORIZED: 'Anda harus masuk terlebih dahulu.',
   FORBIDDEN: 'Anda tidak memiliki akses ke resource ini.',
-  EMAIL_NOT_VERIFIED: 'Verifikasi email Anda terlebih dahulu.',
-  INVALID_CREDENTIALS: 'Email atau password salah.',
-  EMAIL_ALREADY_REGISTERED: 'Email sudah terdaftar.',
-  INVALID_TOKEN: 'Tautan tidak valid.',
-  TOKEN_EXPIRED: 'Tautan sudah kedaluwarsa.',
+  PHONE_NOT_VERIFIED: 'Verifikasi nomor HP Anda terlebih dahulu.',
+  INVALID_CREDENTIALS: 'Nomor HP atau password salah.',
+  PHONE_ALREADY_REGISTERED: 'Nomor HP sudah terdaftar.',
+  PHONE_NOT_REGISTERED: 'Nomor HP belum terdaftar. Daftar akun terlebih dahulu.',
+  PASSWORD_NOT_SET:
+    'Akun ini belum punya password. Masuk dengan kode OTP, lalu atur password di Pengaturan.',
+  INVALID_PHONE: 'Nomor HP tidak valid.',
+  INVALID_OTP: 'Kode OTP salah atau sudah tidak berlaku.',
+  OTP_EXPIRED: 'Kode OTP sudah kedaluwarsa.',
+  OTP_TOO_MANY_ATTEMPTS: 'Terlalu banyak percobaan OTP. Minta kode baru.',
+  OTP_DELIVERY_FAILED: 'Kode OTP gagal dikirim. Coba lagi sebentar lagi.',
   RATE_LIMITED: 'Terlalu banyak percobaan. Coba lagi nanti.',
   NOT_FOUND: 'Resource tidak ditemukan.',
   NOT_IMPLEMENTED: 'Fitur ini belum tersedia.',
@@ -39,11 +50,16 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 422,
   UNAUTHORIZED: 401,
   FORBIDDEN: 403,
-  EMAIL_NOT_VERIFIED: 403,
+  PHONE_NOT_VERIFIED: 403,
   INVALID_CREDENTIALS: 401,
-  EMAIL_ALREADY_REGISTERED: 409,
-  INVALID_TOKEN: 400,
-  TOKEN_EXPIRED: 410,
+  PHONE_ALREADY_REGISTERED: 409,
+  PHONE_NOT_REGISTERED: 404,
+  PASSWORD_NOT_SET: 409,
+  INVALID_PHONE: 422,
+  INVALID_OTP: 400,
+  OTP_EXPIRED: 410,
+  OTP_TOO_MANY_ATTEMPTS: 429,
+  OTP_DELIVERY_FAILED: 503,
   RATE_LIMITED: 429,
   NOT_FOUND: 404,
   NOT_IMPLEMENTED: 501,

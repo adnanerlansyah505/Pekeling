@@ -28,7 +28,7 @@ const DEFAULT_FEATURES: AuthFeature[] = [
 
 export function AuthSplitShell({
   children,
-  eyebrow = 'JADI BAGIAN DARI PESONGAN',
+  eyebrow = 'JADI BAGIAN DARI PEKELING',
   title = 'Usaha kecil, lebih mudah ditemukan.',
   description = 'Bantu pelanggan sekitar menemukan daganganmu, tanpa harus mengabari satu per satu.',
   features = DEFAULT_FEATURES,

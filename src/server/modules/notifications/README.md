@@ -17,5 +17,10 @@ Notifikasi "pedagang langganan mendekat".
 
 ## Status
 
-Belum diimplementasikan. `src/platform/push.ts` menyiapkan sisi browser;
-keputusan VAPID dan penjadwalan menunggu data pemakaian nyata.
+Sudah diimplementasikan:
+
+- `repository.ts` — follow/unfollow, preferensi, inbox, subscription push.
+- `service.ts` — validasi radius 500–5000 m, default jam tenang, tandai baca.
+
+Penjadwalan pengiriman (masuk radius, maksimal 1×/hari) dan integrasi VAPID
+masih pekerjaan lanjutan; `src/platform/push.ts` menyiapkan sisi browser.

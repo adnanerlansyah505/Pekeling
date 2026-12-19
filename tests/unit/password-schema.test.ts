@@ -3,9 +3,8 @@ import { passwordSchema, registerSchema } from '@/shared/schemas/auth';
 
 const validRegistration = {
   name: 'Rina',
-  email: 'Rina@Example.com',
-  password: 'Password123',
-  confirmPassword: 'Password123',
+  phone: '812 3456 7890',
+  code: '123456',
   role: 'customer' as const,
   acceptTerms: true,
 };
@@ -16,8 +15,7 @@ describe('passwordSchema', () => {
   });
 
   it('rejects short passwords', () => {
-    const result = passwordSchema.safeParse('Pw123');
-    expect(result.success).toBe(false);
+    expect(passwordSchema.safeParse('Pw123').success).toBe(false);
   });
 
   it('rejects passwords without a digit', () => {
@@ -34,23 +32,37 @@ describe('passwordSchema', () => {
 });
 
 describe('registerSchema', () => {
-  it('lowercases and trims the email', () => {
-    const result = registerSchema.safeParse({ ...validRegistration, email: '  Rina@Example.COM ' });
+  it('normalizes the phone to E.164', () => {
+    const result = registerSchema.safeParse({ ...validRegistration, phone: ' 812 3456 7890 ' });
     expect(result.success).toBe(true);
-    if (result.success) expect(result.data.email).toBe('rina@example.com');
+    if (result.success) expect(result.data.phone).toBe('+6281234567890');
   });
 
-  it('rejects mismatched password confirmation', () => {
-    const result = registerSchema.safeParse({
-      ...validRegistration,
-      confirmPassword: 'Password124',
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.path.includes('confirmPassword'))).toBe(
-        true,
-      );
-    }
+  it('accepts the 08 and 62 prefixes', () => {
+    const withZero = registerSchema.safeParse({ ...validRegistration, phone: '081234567890' });
+    const withCountry = registerSchema.safeParse({ ...validRegistration, phone: '+6281234567890' });
+
+    expect(withZero.success && withZero.data.phone).toBe('+6281234567890');
+    expect(withCountry.success && withCountry.data.phone).toBe('+6281234567890');
+  });
+
+  it('rejects an invalid phone number', () => {
+    expect(registerSchema.safeParse({ ...validRegistration, phone: '12345' }).success).toBe(false);
+  });
+
+  it('rejects a code that is not six digits', () => {
+    expect(registerSchema.safeParse({ ...validRegistration, code: '1234' }).success).toBe(false);
+    expect(registerSchema.safeParse({ ...validRegistration, code: 'abcdef' }).success).toBe(false);
+  });
+
+  it('allows OTP-only accounts without a password for API compatibility', () => {
+    expect(registerSchema.safeParse(validRegistration).success).toBe(true);
+  });
+
+  it('accepts a password supplied by the registration UI', () => {
+    expect(
+      registerSchema.safeParse({ ...validRegistration, password: 'Password123' }).success,
+    ).toBe(true);
   });
 
   it('requires accepting the terms', () => {
@@ -58,9 +70,7 @@ describe('registerSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rejects an invalid email address', () => {
-    expect(registerSchema.safeParse({ ...validRegistration, email: 'not-an-email' }).success).toBe(
-      false,
-    );
+  it('rejects the admin role at registration', () => {
+    expect(registerSchema.safeParse({ ...validRegistration, role: 'admin' }).success).toBe(false);
   });
 });

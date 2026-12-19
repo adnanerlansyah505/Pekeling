@@ -6,7 +6,7 @@
 
 ## Masalah
 
-Pesongan adalah PWA yang harus tetap login dalam waktu lama (pedagang membuka
+Pekeling adalah PWA yang harus tetap login dalam waktu lama (pedagang membuka
 aplikasi sambil berjualan), tetapi tetap bisa mencabut akses dengan cepat
 (mis. HP hilang atau password direset).
 
@@ -26,8 +26,8 @@ Dua cookie `httpOnly`, keduanya `SameSite=Lax`, `Secure` di produksi:
 
 | Cookie        | Isi                             | Umur    |
 | ------------- | ------------------------------- | ------- |
-| `pesongan_at` | JWT HS256 (sub, role, verified) | 15 mnt  |
-| `pesongan_rt` | token acak 32 byte, opaque      | 30 hari |
+| `pekeling_at` | JWT HS256 (sub, role, verified) | 15 mnt  |
+| `pekeling_rt` | token acak 32 byte, opaque      | 30 hari |
 
 - Refresh token **tidak** berupa JWT. Nilainya acak, dan yang disimpan di
   database hanya `sha256(token + pepper)`. Database yang bocor tidak memberi
@@ -37,13 +37,20 @@ Dua cookie `httpOnly`, keduanya `SameSite=Lax`, `Secure` di produksi:
 - Access token membawa klaim `verified` dan `role` agar middleware dan BFF bisa
   mengambil keputusan tanpa query.
 - Middleware hanya melakukan pemeriksaan kasar:
-  1. access token valid → lanjut;
+  1. access token valid → lanjut, kecuali `/masuk`/`/daftar` (redirect ke
+     `next` yang aman atau beranda role) dan area vendor-only (non-vendor
+     dikembalikan ke beranda role);
   2. access token tidak ada/kedaluwarsa tapi refresh ada → redirect ke
      `GET /api/auth/refresh?next=…`, yang merotasi sesi lalu mengembalikan user
-     ke halaman asal;
-  3. tidak ada keduanya → `/login?next=…`.
-- Otorisasi halus (role, kepemilikan resource, verifikasi email) selalu terjadi
-  di route handler, tidak pernah di middleware.
+     ke halaman asal. Halaman publik memakai `mode=public`: jika refresh gagal,
+     cookie dibersihkan dan user tetap di halaman publik sebagai anonim;
+  3. tidak ada keduanya → halaman publik tetap terbuka; halaman terlindungi
+     diarahkan ke `/masuk?next=…`.
+- Role di klaim JWT dipakai untuk navigasi kasar. `/beranda` memilih dashboard
+  customer atau vendor dari role terbaru di database, sehingga perubahan role
+  tidak bergantung pada token yang bisa tertinggal hingga 15 menit.
+- Otorisasi halus (kepemilikan resource, verifikasi nomor HP, akses vendor)
+  selalu terjadi di route handler, tidak pernah di middleware.
 - CSRF ditangani dengan memeriksa header `Origin` pada setiap request non-GET.
   Di produksi, request tanpa `Origin` ditolak.
 
@@ -62,7 +69,7 @@ Dua cookie `httpOnly`, keduanya `SameSite=Lax`, `Secure` di produksi:
 - Setiap 15 menit ada satu redirect tambahan lewat `/api/auth/refresh`. Ini
   terasa sebagai satu navigasi ekstra, bukan halaman error.
 - Klaim `role` dan `verified` bisa tertinggal hingga 15 menit. Karena itu,
-  endpoint yang mengubah status penting (verifikasi email, ubah password)
+  endpoint yang mengubah status penting (verifikasi nomor HP, ubah password)
   menerbitkan token baru atau menghapus cookie agar klien login ulang.
 - Dua cookie berarti dua jalur yang harus dijaga konsisten saat logout dan
   gagal refresh.

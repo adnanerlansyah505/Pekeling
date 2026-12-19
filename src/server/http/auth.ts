@@ -6,7 +6,7 @@ import type { UserRole } from '@/shared/types';
 export interface AuthUser {
   id: string;
   role: UserRole;
-  emailVerified: boolean;
+  phoneVerified: boolean;
 }
 
 /**
@@ -24,7 +24,7 @@ export async function getAuthUser(req: NextRequest): Promise<AuthUser | null> {
   const claims = await verifyAccessToken(token);
   if (!claims) return null;
 
-  return { id: claims.sub, role: claims.role, emailVerified: claims.verified };
+  return { id: claims.sub, role: claims.role, phoneVerified: claims.verified };
 }
 
 export function getClientIp(req: NextRequest): string {

@@ -5,7 +5,7 @@
  * here degrades to "no persistence" instead of breaking the page.
  */
 
-const PREFIX = 'pesongan:';
+const PREFIX = 'pekeling:';
 
 export function readJson<T>(key: string, fallback: T): T {
   try {

@@ -13,7 +13,7 @@ export const POST = withRoute(
   async ({ req }) => {
     const body = await parseJson(req, resetPasswordSchema);
 
-    await resetPassword({ token: body.token, password: body.password });
+    await resetPassword({ phone: body.phone, code: body.code, password: body.password });
 
     const response = jsonOk({ success: true });
     return clearAuthCookies(response);

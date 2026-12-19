@@ -30,8 +30,21 @@ export const getSessionUser = cache(async (): Promise<PublicUser | null> => {
   return toPublicUser(row);
 });
 
-export async function requireUser(nextPath = '/dashboard'): Promise<PublicUser> {
+/**
+ * Public pages still need a session-aware header, but must never break when
+ * the database or a stale cookie prevents the lookup. They degrade to the
+ * anonymous header instead.
+ */
+export const getPublicSessionUser = cache(async (): Promise<PublicUser | null> => {
+  try {
+    return await getSessionUser();
+  } catch {
+    return null;
+  }
+});
+
+export async function requireUser(nextPath = '/beranda'): Promise<PublicUser> {
   const user = await getSessionUser();
-  if (!user) redirect(`/login?next=${encodeURIComponent(nextPath)}`);
+  if (!user) redirect(`/masuk?next=${encodeURIComponent(nextPath)}`);
   return user;
 }

@@ -1,7 +1,7 @@
-# Implementation Requirements — Pesongan Design System (Revised)
+# Implementation Requirements — Pekeling Design System (Revised)
 
 ## Overview
-Figma-based design system for the Pesongan PWA, mapping Figma tokens and components to the Next.js/Tailwind v4/shadcn codebase. Presentation-layer only; no auth/BFF behavior changes.
+Figma-based design system for the Pekeling PWA, mapping Figma tokens and components to the Next.js/Tailwind v4/shadcn codebase. Presentation-layer only; no auth/BFF behavior changes.
 
 **Revision notes**: Corrected an initial implementation that broke layouts by (1) constraining `.container-page` max-width to 72px instead of 72rem, (2) overriding Tailwind's standard text scale with tiny px values, (3) remapping `--muted` to orange and `--destructive` to gray, (4) treating Figma px padding values as Tailwind unit multipliers (`px-24` = 96px, not 24px), and (5) dropping `{...props}` from `Card`/`CardTitle`. All five issues are fixed in this revision.
 
@@ -63,7 +63,7 @@ Figma-based design system for the Pesongan PWA, mapping Figma tokens and compone
 
 ### 8. `src/components/brand/logo.tsx`
 - Restored Next.js `Link` (was replaced with plain `<a>`, breaking client-side navigation)
-- Uses simple SVG glyph + "Pesongan" text
+- Uses simple SVG glyph + "Pekeling" text
 - `cn()` utility for className composition
 
 ### 9. `src/components/auth/auth-shell.tsx`
@@ -83,7 +83,7 @@ Figma-based design system for the Pesongan PWA, mapping Figma tokens and compone
 - Hero, features strip, steps, vendor CTA, footer
 - All colors via Tailwind tokens (no broken arbitrary CSS variables)
 
-### 13. `src/app/(app)/dashboard/page.tsx` & `settings/page.tsx`
+### 13. `src/app/(app)/beranda/page.tsx` & `settings/page.tsx`
 - Restored original working structure (no broken `font-[var(--font-inter)]`)
 - Uses new color tokens via Tailwind classes
 

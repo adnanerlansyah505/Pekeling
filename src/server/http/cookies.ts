@@ -5,6 +5,9 @@ import {
   REFRESH_COOKIE,
   REFRESH_TOKEN_TTL_SECONDS,
 } from '@/shared/constants';
+import { safeRedirectPath } from '@/shared/redirect';
+
+export { safeRedirectPath };
 
 function baseCookieOptions(maxAge: number) {
   return {
@@ -40,16 +43,4 @@ export function clearAuthCookies(response: NextResponse): NextResponse {
   response.cookies.set(ACCESS_COOKIE, '', { ...baseCookieOptions(0) });
   response.cookies.set(REFRESH_COOKIE, '', { ...baseCookieOptions(0) });
   return response;
-}
-
-/** Only allow internal, single-slash paths — blocks open redirects. */
-export function safeRedirectPath(
-  value: string | null | undefined,
-  fallback = '/dashboard',
-): string {
-  if (!value) return fallback;
-  if (!value.startsWith('/')) return fallback;
-  if (value.startsWith('//')) return fallback;
-  if (value.startsWith('/\\')) return fallback;
-  return value;
 }

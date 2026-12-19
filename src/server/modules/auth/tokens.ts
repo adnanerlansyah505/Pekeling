@@ -1,10 +1,10 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
 /**
- * Opaque tokens for email verification, password reset and refresh tokens.
+ * Opaque tokens for refresh sessions and OTP codes.
  *
- * Only the hash is persisted. If the database leaks, the links in users' inboxes
- * and the refresh tokens in their cookies are useless to an attacker.
+ * Only the hash is persisted. If the database leaks, the refresh tokens in
+ * users' cookies and the OTPs in flight are useless to an attacker.
  */
 
 const TOKEN_BYTES = 32;
@@ -23,6 +23,20 @@ export function generateOpaqueToken(): string {
 
 export function hashOpaqueToken(token: string): string {
   return createHash('sha256').update(`${token}${pepper()}`).digest('hex');
+}
+
+/** Cryptographically secure numeric OTP, zero-padded to `length`. */
+export function generateOtpCode(length: number): string {
+  let code = '';
+  for (let index = 0; index < length; index += 1) {
+    code += randomInt(0, 10).toString();
+  }
+  return code;
+}
+
+/** OTPs are hashed with the same pepper as opaque tokens, namespaced by "otp:". */
+export function hashOtpCode(code: string): string {
+  return hashOpaqueToken(`otp:${code}`);
 }
 
 /** Constant-time comparison of two hex digests. */

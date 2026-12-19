@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { distanceMeters, isWithinIndonesia, PILOT_CENTER } from '@/platform/map';
+import {
+  directionsUrl,
+  distanceMeters,
+  isWithinIndonesia,
+  PILOT_CENTER,
+} from '@/platform/map';
 
 describe('map distance', () => {
   it('measures zero distance for the same point', () => {
@@ -20,5 +25,19 @@ describe('Indonesia bounds', () => {
 
   it('rejects an IP-based fallback far outside Indonesia', () => {
     expect(isWithinIndonesia({ latitude: 37.7749, longitude: -122.4194 })).toBe(false);
+  });
+});
+
+describe('directions link', () => {
+  it('uses the Maps URLs API so Google Maps fills the destination', () => {
+    const url = new URL(
+      directionsUrl({ latitude: -6.2567392, longitude: 107.1542338 }),
+    );
+
+    expect(url.origin).toBe('https://www.google.com');
+    expect(url.pathname).toBe('/maps/dir/');
+    expect(url.searchParams.get('api')).toBe('1');
+    expect(url.searchParams.get('destination')).toBe('-6.2567392,107.1542338');
+    expect(url.searchParams.get('travelmode')).toBe('walking');
   });
 });

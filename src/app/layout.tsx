@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { PwaRegister } from '@/components/pwa-register';
 import './globals.css';
 
-const APP_NAME = 'Pesongan';
+const APP_NAME = 'Pekeling';
 const APP_DESCRIPTION =
   'Temukan pedagang siomay, batagor, dan jajanan keliling di sekitar Anda — lengkap dengan posisi terkini.';
 

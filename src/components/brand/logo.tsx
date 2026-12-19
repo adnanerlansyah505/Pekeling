@@ -24,7 +24,7 @@ export function Logo({ className, href = '/' }: { className?: string; href?: str
           <path d="M12 2v20M8 12h16M8 12l-4-4 4-4" />
         </svg>
       </span> */}
-      <span>Pesongan</span>
+      <span>Pekeling</span>
     </Link>
   );
 }

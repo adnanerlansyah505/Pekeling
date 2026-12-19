@@ -4,10 +4,11 @@ import type { PublicUser } from '@/shared/types';
 export function toPublicUser(user: UserRow): PublicUser {
   return {
     id: user.id,
-    email: user.email,
+    phone: user.phone,
     name: user.name,
     role: user.role,
-    emailVerified: user.emailVerifiedAt !== null,
+    phoneVerified: user.phoneVerifiedAt !== null,
+    avatarUrl: user.avatarUrl,
     createdAt: user.createdAt.toISOString(),
   };
 }

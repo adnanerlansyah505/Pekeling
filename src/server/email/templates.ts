@@ -1,4 +1,4 @@
-const BRAND = 'Pesongan';
+const BRAND = 'Pekeling';
 
 function layout(options: { title: string; body: string; ctaLabel: string; ctaUrl: string }) {
   return `<!doctype html>

@@ -5,16 +5,23 @@ import { cn } from '@/lib/utils';
 
 interface OtpInputProps {
   length?: number;
+  value?: string;
   onChange?: (value: string) => void;
+  disabled?: boolean;
   className?: string;
 }
 
-export function OtpInput({ length = 6, onChange, className }: OtpInputProps) {
-  const [digits, setDigits] = useState<string[]>(() => Array(length).fill(''));
+export function OtpInput({ length = 6, value, onChange, disabled, className }: OtpInputProps) {
+  const [internal, setInternal] = useState<string[]>(() => Array(length).fill(''));
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
+  const controlled = value !== undefined;
+  const digits = controlled
+    ? Array.from({ length }, (_, index) => value?.[index] ?? '')
+    : internal;
+
   function commit(next: string[]) {
-    setDigits(next);
+    if (!controlled) setInternal(next);
     onChange?.(next.join(''));
   }
 
@@ -52,6 +59,8 @@ export function OtpInput({ length = 6, onChange, className }: OtpInputProps) {
   }
 
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
+    if (disabled) return;
+
     const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, length);
     if (!pasted) return;
 
@@ -77,10 +86,11 @@ export function OtpInput({ length = 6, onChange, className }: OtpInputProps) {
           autoComplete={index === 0 ? 'one-time-code' : 'off'}
           maxLength={1}
           value={digit}
+          disabled={disabled}
           aria-label={`Angka ${index + 1} dari ${length}`}
           onChange={(event) => handleChange(index, event.target.value)}
           onKeyDown={(event) => handleKeyDown(index, event)}
-          className="border-input bg-background text-foreground focus-visible:ring-ring h-14 w-full min-w-0 rounded-xl border text-center text-xl font-semibold focus-visible:ring-2 focus-visible:outline-none"
+          className="border-input bg-background text-foreground focus-visible:ring-ring h-14 w-full min-w-0 rounded-xl border text-center text-xl font-semibold focus-visible:ring-2 focus-visible:outline-none disabled:opacity-60"
         />
       ))}
     </div>

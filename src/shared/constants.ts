@@ -1,6 +1,6 @@
 /** Cookie names. Shared between the BFF and middleware. */
-export const ACCESS_COOKIE = 'pesongan_at';
-export const REFRESH_COOKIE = 'pesongan_rt';
+export const ACCESS_COOKIE = 'pekeling_at';
+export const REFRESH_COOKIE = 'pekeling_rt';
 
 /** Access token lifetime in seconds (15 minutes). */
 export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
@@ -8,13 +8,16 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 /** Refresh token lifetime in seconds (30 days). */
 export const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 
-/** Email verification link lifetime (24 hours). */
-export const VERIFICATION_TOKEN_TTL_SECONDS = 24 * 60 * 60;
+/** OTP lifetime in seconds (5 minutes, PRD AC1). */
+export const OTP_TTL_SECONDS = 5 * 60;
 
-/** Password reset link lifetime (1 hour). */
-export const PASSWORD_RESET_TOKEN_TTL_SECONDS = 60 * 60;
+/** Maximum wrong attempts before an OTP is burned (PRD AC1). */
+export const OTP_MAX_ATTEMPTS = 5;
 
-/** Minimum delay between two emails of the same kind, per user (60 seconds). */
+/** Number of digits in an OTP code. */
+export const OTP_LENGTH = 6;
+
+/** Minimum delay between two OTPs of the same kind, per phone (60 seconds). */
 export const RESEND_COOLDOWN_SECONDS = 60;
 
 export const PASSWORD_MIN_LENGTH = 8;
@@ -26,26 +29,26 @@ export const NAME_MAX_LENGTH = 80;
 export const PUBLIC_ROUTES = [
   '/',
   '/cari',
-  '/login',
-  '/register',
-  '/verify-email',
-  '/resend-verification',
-  '/forgot-password',
-  '/reset-password',
-  '/register/verifikasi',
-  '/register/pilih-akun',
-  '/register/pedagang/usaha',
-  '/register/pedagang/tinjauan',
-  '/register/pedagang/selesai',
-  '/register/pelanggan/selesai',
-  '/offline',
+  '/masuk',
+  '/daftar',
+  '/lupa-kata-sandi',
+  '/lupa-kata-sandi/verifikasi',
+  '/atur-ulang-kata-sandi',
+  '/kirim-ulang-verifikasi',
+  '/verifikasi-hp',
+  '/daftar/verifikasi',
+  '/daftar/pilih-akun',
+  '/daftar/pedagang/usaha',
+  '/daftar/pedagang/tinjauan',
+  '/daftar/pedagang/selesai',
+  '/daftar/pelanggan/selesai',
+  '/luring',
 ] as const;
 
 export const PUBLIC_ROUTE_PREFIXES = [
-  '/verify-email/',
-  '/forgot-password/',
-  '/reset-password/',
+  '/atur-ulang-kata-sandi/',
+  '/pedagang/',
 ] as const;
 
-export const DEFAULT_AUTHENTICATED_ROUTE = '/dashboard';
-export const DEFAULT_UNAUTHENTICATED_ROUTE = '/login';
+export const DEFAULT_AUTHENTICATED_ROUTE = '/beranda';
+export const DEFAULT_UNAUTHENTICATED_ROUTE = '/masuk';

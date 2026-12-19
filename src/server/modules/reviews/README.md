@@ -20,5 +20,11 @@ Rating dan ulasan dengan verifikasi kedekatan.
 
 ## Status
 
-Placeholder. Butuh modul `selling-sessions` dan `geo` lebih dulu, karena bukti
-kedekatan bergantung pada data sesi jualan.
+Sudah diimplementasikan:
+
+- `domain.ts` — jendela 24 jam, cooldown 30 hari, Bayesian average, batas tag.
+- `repository.ts` — upsert ulasan, junction tag, recompute agregat.
+- `service.ts` — `submitReview()` memeriksa `vendor_interactions` dalam radius
+  sebelum menulis.
+
+Endpoint HTTP ulasan belum dibuka; service siap dipanggil route handler.

@@ -2,17 +2,38 @@ import { z } from 'zod';
 import {
   NAME_MAX_LENGTH,
   NAME_MIN_LENGTH,
+  OTP_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
 } from '@/shared/constants';
+import { normalizePhone } from '@/shared/phone';
 
-export const emailSchema = z
+/**
+ * Accepts `812...`, `0812...`, `62812...` or `+62812...` and normalises to
+ * E.164 (`+62812...`). The form renders a `+62` prefix, so most values arrive
+ * as national digits.
+ */
+export const phoneSchema = z
   .string()
   .trim()
-  .min(1, 'Email wajib diisi.')
-  .max(254, 'Email terlalu panjang.')
-  .email('Format email tidak valid.')
-  .transform((value) => value.toLowerCase());
+  .min(9, 'Nomor HP wajib diisi.')
+  .max(20, 'Nomor HP terlalu panjang.')
+  .transform((value, ctx) => {
+    const normalized = normalizePhone(value);
+    if (!normalized) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Nomor HP tidak valid. Gunakan nomor Indonesia, mis. 812 3456 7890.',
+      });
+      return z.NEVER;
+    }
+    return normalized;
+  });
+
+export const otpCodeSchema = z
+  .string()
+  .trim()
+  .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), `Kode OTP harus ${OTP_LENGTH} digit.`);
 
 export const passwordSchema = z
   .string()
@@ -31,57 +52,66 @@ export const roleSchema = z.enum(['customer', 'vendor'], {
   errorMap: () => ({ message: 'Pilih peran terlebih dahulu.' }),
 });
 
-export const registerSchema = z
-  .object({
-    name: nameSchema,
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string(),
-    role: roleSchema,
-    acceptTerms: z
-      .boolean()
-      .refine((value) => value === true, 'Anda harus menyetujui syarat dan ketentuan.'),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Konfirmasi password tidak sama.',
-  });
+export const otpPurposeSchema = z.enum(['register', 'login', 'reset']);
+
+export type OtpPurposeInput = z.infer<typeof otpPurposeSchema>;
+
+export const requestOtpSchema = z.object({
+  phone: phoneSchema,
+  purpose: otpPurposeSchema,
+});
+
+export type RequestOtpInput = z.infer<typeof requestOtpSchema>;
+
+/** Checks a registration/reset code without consuming it. */
+export const verifyOtpSchema = z.object({
+  phone: phoneSchema,
+  purpose: z.enum(['register', 'reset']),
+  code: otpCodeSchema,
+});
+
+export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>;
+
+export const registerSchema = z.object({
+  phone: phoneSchema,
+  code: otpCodeSchema,
+  name: nameSchema,
+  role: roleSchema,
+  /**
+   * Optional in the API for compatibility with older clients. The current
+   * registration UI requires a password so future logins do not need OTP.
+   */
+  password: passwordSchema.optional(),
+  acceptTerms: z
+    .boolean()
+    .refine((value) => value === true, 'Anda harus menyetujui syarat dan ketentuan.'),
+});
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 
-export const loginSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, 'Password wajib diisi.'),
-});
+export const loginSchema = z
+  .object({
+    phone: phoneSchema,
+    password: z.string().min(1, 'Password wajib diisi.').optional(),
+    code: otpCodeSchema.optional(),
+  })
+  .refine((data) => Boolean(data.password || data.code), {
+    path: ['password'],
+    message: 'Masukkan password atau kode OTP.',
+  });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 
-export const verifyEmailSchema = z.object({
-  token: z.string().min(20, 'Token tidak valid.'),
-});
-
-export const resendVerificationSchema = z.object({
-  email: emailSchema,
-});
-
 export const forgotPasswordSchema = z.object({
-  email: emailSchema,
+  phone: phoneSchema,
 });
+
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    token: z.string().min(20, 'Token tidak valid.'),
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Konfirmasi password tidak sama.',
-  });
-
-/** Same rules without the token — what the reset form actually renders. */
-export const resetPasswordFieldsSchema = z
-  .object({
+    phone: phoneSchema,
+    code: otpCodeSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
   })
@@ -94,7 +124,8 @@ export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 
 export const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, 'Password saat ini wajib diisi.'),
+    /** Required only when the account already has a password. */
+    currentPassword: z.string().optional(),
     password: passwordSchema,
     confirmPassword: z.string(),
   })

@@ -10,6 +10,6 @@ export const POST = withRoute(
   },
   async ({ req }) => {
     const body = await parseJson(req, forgotPasswordSchema);
-    return requestPasswordReset(body.email);
+    return requestPasswordReset({ phone: body.phone });
   },
 );

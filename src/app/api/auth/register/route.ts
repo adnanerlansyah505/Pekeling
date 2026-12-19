@@ -1,4 +1,5 @@
 import { withRoute, parseJson } from '@/server/http/handler';
+import { setAuthCookies } from '@/server/http/cookies';
 import { jsonOk } from '@/server/http/response';
 import { register } from '@/server/modules/auth/service';
 import { registerSchema } from '@/shared/schemas/auth';
@@ -14,14 +15,16 @@ export const POST = withRoute(
 
     const result = await register(
       {
+        phone: body.phone,
+        code: body.code,
         name: body.name,
-        email: body.email,
-        password: body.password,
         role: body.role,
+        password: body.password,
       },
       { userAgent: req.headers.get('user-agent'), ip },
     );
 
-    return jsonOk(result, { status: 201 });
+    const response = jsonOk({ user: result.user }, { status: 201 });
+    return setAuthCookies(response, result.tokens);
   },
 );

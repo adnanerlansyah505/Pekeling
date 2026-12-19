@@ -1,11 +1,11 @@
 ---
 name: design-system-slicing
-description: Use this skill whenever you slice, build, restyle, or review any frontend UI in the Pesongan repo. It enforces token-only colors, reuse of existing UI primitives, and the Figma-aligned layout/typography conventions so implementations never drift from the established design system.
+description: Use this skill whenever you slice, build, restyle, or review any frontend UI in the Pekeling repo. It enforces token-only colors, reuse of existing UI primitives, and the Figma-aligned layout/typography conventions so implementations never drift from the established design system.
 ---
 
 # Design System Slicing
 
-Pesongan's UI must be built from the tokens and primitives already defined in the repo. Freehand colors are forbidden. This skill is the guardrail for every frontend slicing task (landing page, auth, dashboard, settings, mockups, new screens).
+Pekeling's UI must be built from the tokens and primitives already defined in the repo. Freehand colors are forbidden. This skill is the guardrail for every frontend slicing task (landing page, auth, dashboard, settings, mockups, new screens).
 
 ## When to use
 

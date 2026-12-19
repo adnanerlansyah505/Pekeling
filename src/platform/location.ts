@@ -11,6 +11,7 @@ export interface Coordinates {
   latitude: number;
   longitude: number;
   accuracy: number;
+  speed: number | null;
   timestamp: number;
 }
 
@@ -38,12 +39,18 @@ export function isGeolocationSupported(): boolean {
 }
 
 function mapPosition(position: GeolocationPosition): Coordinates {
+  const speed = position.coords.speed;
   return {
     latitude: position.coords.latitude,
     longitude: position.coords.longitude,
     accuracy: position.coords.accuracy,
+    speed: typeof speed === 'number' && Number.isFinite(speed) && speed >= 0 ? speed : null,
     timestamp: position.timestamp,
   };
+}
+
+function hasFiniteCoordinates(point: Coordinates): boolean {
+  return Number.isFinite(point.latitude) && Number.isFinite(point.longitude);
 }
 
 function mapError(error: GeolocationPositionError): LocationError {
@@ -74,7 +81,14 @@ export function getCurrentPosition(
     }
 
     navigator.geolocation.getCurrentPosition(
-      (position) => resolve(mapPosition(position)),
+      (position) => {
+        const coordinates = mapPosition(position);
+        if (!hasFiniteCoordinates(coordinates)) {
+          reject(new LocationError('unavailable', MESSAGES.unavailable));
+          return;
+        }
+        resolve(coordinates);
+      },
       (error) => reject(mapError(error)),
       options,
     );
@@ -102,7 +116,11 @@ export function watchPosition(
   const start = () => {
     if (watchId !== null) return;
     watchId = navigator.geolocation.watchPosition(
-      (position) => onUpdate(mapPosition(position)),
+      (position) => {
+        const coordinates = mapPosition(position);
+        if (hasFiniteCoordinates(coordinates)) onUpdate(coordinates);
+        else onError?.(new LocationError('unavailable', MESSAGES.unavailable));
+      },
       (error) => onError?.(mapError(error)),
       options,
     );

@@ -11,7 +11,7 @@ let dummyHash: string | null = null;
 
 async function getDummyHash(): Promise<string> {
   if (!dummyHash) {
-    dummyHash = await bcrypt.hash('pesongan-timing-equalizer', BCRYPT_COST);
+    dummyHash = await bcrypt.hash('pekeling-timing-equalizer', BCRYPT_COST);
   }
   return dummyHash;
 }
